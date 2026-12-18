@@ -5,18 +5,19 @@ from pathlib import Path
 DATABASE_PATH = Path(__file__).resolve().parent.parent / "data" / "kernelguard.db"
 
 
-def get_connection():
+def get_connection(db_path=None):
     """Create a connection to the KernelGuard SQLite database."""
-    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    path = Path(db_path) if db_path else DATABASE_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
 
-    connection = sqlite3.connect(DATABASE_PATH)
+    connection = sqlite3.connect(path)
     connection.row_factory = sqlite3.Row
     return connection
 
 
-def initialize_database():
+def initialize_database(db_path=None):
     """Create the process events table if it does not exist."""
-    with get_connection() as connection:
+    with get_connection(db_path) as connection:
         connection.execute(
             """
             CREATE TABLE IF NOT EXISTS process_events (
@@ -32,3 +33,4 @@ def initialize_database():
             """
         )
         connection.commit()
+

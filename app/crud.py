@@ -3,10 +3,10 @@ from app.database import get_connection
 from app.schemas import ProcessEvent
 
 
-def create_process_event(event: ProcessEvent):
+def create_process_event(event: ProcessEvent, db_path=None):
     """Save a process event to the database."""
 
-    with get_connection() as connection:
+    with get_connection(db_path) as connection:
         cursor = connection.execute(
             """
             INSERT INTO process_events (
@@ -30,10 +30,10 @@ def create_process_event(event: ProcessEvent):
         return cursor.lastrowid
 
 
-def get_all_process_events():
+def get_all_process_events(db_path=None):
     """Retrieve all process events from the database."""
 
-    with get_connection() as connection:
+    with get_connection(db_path) as connection:
         rows = connection.execute(
             """
             SELECT * FROM process_events
@@ -42,4 +42,5 @@ def get_all_process_events():
         ).fetchall()
 
         return [dict(row) for row in rows]
+
         
