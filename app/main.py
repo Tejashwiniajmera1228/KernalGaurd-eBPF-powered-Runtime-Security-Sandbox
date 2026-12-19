@@ -1,6 +1,9 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from datetime import datetime, timezone
+
+from app.schemas import ProcessEvent
+from app.crud import create_process_event
 
 app = FastAPI(
     title="KernelGuard API",
@@ -25,3 +28,23 @@ def health_check():
         "project": "KernelGuard",
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
+
+
+@app.post("/events", status_code=201)
+def create_event(event: ProcessEvent):
+    try:
+        event_id = create_process_event(event)
+
+        return {
+            "message": "Process event created successfully",
+            "event_id": event_id,
+            "process_name": event.process_name
+        }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to save process event: {str(error)}"
+        )
+
+
