@@ -83,3 +83,38 @@ def test_create_invalid_process_event(setup_test_database):
     response = client.post("/events", json=event)
 
     assert response.status_code == 422
+
+def test_get_events_empty(setup_test_database):
+    response = client.get("/events")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["total_events"] == 0
+    assert data["events"] == []
+
+
+def test_get_events_with_data(setup_test_database):
+    event = {
+        "pid": 1234,
+        "ppid": 100,
+        "process_name": "python",
+        "executable_path": "/usr/bin/python",
+        "event_type": "process_start",
+        "risk_score": 30
+    }
+
+    create_response = client.post("/events", json=event)
+
+    assert create_response.status_code == 201
+
+    response = client.get("/events")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["total_events"] == 1
+    assert data["events"][0]["pid"] == 1234
+    assert data["events"][0]["process_name"] == "python"
