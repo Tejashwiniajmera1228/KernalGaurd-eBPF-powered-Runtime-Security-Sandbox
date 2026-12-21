@@ -78,6 +78,37 @@ def retrieve_running_processes():
             status_code=500,
             detail=f"Failed to retrieve running processes: {str(error)}"
         )
+@app.post("/processes/scan")
+def scan_and_store_processes():
+    try:
+        processes = get_running_processes()
 
+        saved_event_ids = []
+
+        for process in processes:
+            event = ProcessEvent(
+                pid=process["pid"],
+                ppid=process["ppid"],
+                process_name=process["process_name"] or "unknown",
+                executable_path=process["executable_path"] or "unknown",
+                event_type="process_detected",
+                risk_score=0
+            )
+
+            event_id = create_process_event(event)
+            saved_event_ids.append(event_id)
+
+        return {
+            "message": "Processes scanned and stored successfully",
+            "total_processes_detected": len(processes),
+            "total_events_saved": len(saved_event_ids),
+            "event_ids": saved_event_ids
+        }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to scan and store processes: {str(error)}"
+        )
 
 

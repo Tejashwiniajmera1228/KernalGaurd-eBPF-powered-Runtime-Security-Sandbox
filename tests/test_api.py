@@ -151,3 +151,31 @@ def test_get_processes_contains_required_fields():
 
         for field in required_fields:
             assert field in process
+def test_scan_and_store_processes():
+    response = client.post("/processes/scan")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["message"] == "Processes scanned and stored successfully"
+    assert data["total_processes_detected"] >= 0
+    assert data["total_events_saved"] == data["total_processes_detected"]
+    assert isinstance(data["event_ids"], list)
+
+
+def test_scanned_processes_are_stored(setup_test_database):
+    response = client.post("/processes/scan")
+
+    assert response.status_code == 200
+
+    events_response = client.get("/events")
+
+    assert events_response.status_code == 200
+
+    events_data = events_response.json()
+
+    assert events_data["total_events"] == response.json()["total_events_saved"]
+
+    if events_data["events"]:
+        assert events_data["events"][0]["event_type"] == "process_detected"
