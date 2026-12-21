@@ -1,4 +1,4 @@
-
+from app.process_monitor import get_running_processes
 import pytest
 
 from fastapi.testclient import TestClient
@@ -118,3 +118,36 @@ def test_get_events_with_data(setup_test_database):
     assert data["total_events"] == 1
     assert data["events"][0]["pid"] == 1234
     assert data["events"][0]["process_name"] == "python"
+def test_get_processes_endpoint():
+    response = client.get("/processes")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert "total_processes" in data
+    assert "processes" in data
+    assert data["total_processes"] == len(data["processes"])
+
+
+def test_get_processes_contains_required_fields():
+    response = client.get("/processes")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    if data["processes"]:
+        process = data["processes"][0]
+
+        required_fields = [
+            "pid",
+            "ppid",
+            "process_name",
+            "executable_path",
+            "username",
+            "status"
+        ]
+
+        for field in required_fields:
+            assert field in process

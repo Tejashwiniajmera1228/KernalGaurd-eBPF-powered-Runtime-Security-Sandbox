@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from app.schemas import ProcessEvent
 from app.crud import create_process_event, get_all_process_events
+from app.process_monitor import get_running_processes
 
 app = FastAPI(
     title="KernelGuard API",
@@ -61,6 +62,21 @@ def retrieve_events():
         raise HTTPException(
             status_code=500,
             detail=f"Failed to retrieve process events: {str(error)}"
+        )
+@app.get("/processes")
+def retrieve_running_processes():
+    try:
+        processes = get_running_processes()
+
+        return {
+            "total_processes": len(processes),
+            "processes": processes
+        }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to retrieve running processes: {str(error)}"
         )
 
 
