@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from app.schemas import ProcessEvent
 from app.crud import create_process_event, get_all_process_events
 from app.process_monitor import get_running_processes
-
+from app.risk_analyzer import calculate_risk_score
 app = FastAPI(
     title="KernelGuard API",
     description="Backend API for the KernelGuard Runtime Security Sandbox",
@@ -86,13 +86,15 @@ def scan_and_store_processes():
         saved_event_ids = []
 
         for process in processes:
+            risk_score = calculate_risk_score(process)
+
             event = ProcessEvent(
                 pid=process["pid"],
                 ppid=process["ppid"],
                 process_name=process["process_name"] or "unknown",
                 executable_path=process["executable_path"] or "unknown",
                 event_type="process_detected",
-                risk_score=0
+                risk_score=risk_score
             )
 
             event_id = create_process_event(event)
@@ -110,5 +112,3 @@ def scan_and_store_processes():
             status_code=500,
             detail=f"Failed to scan and store processes: {str(error)}"
         )
-
-

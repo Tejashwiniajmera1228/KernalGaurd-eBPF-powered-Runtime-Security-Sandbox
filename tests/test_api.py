@@ -179,3 +179,48 @@ def test_scanned_processes_are_stored(setup_test_database):
 
     if events_data["events"]:
         assert events_data["events"][0]["event_type"] == "process_detected"
+def test_scan_calculates_and_stores_risk_scores(
+    setup_test_database, monkeypatch
+):
+    mock_processes = [
+        {
+            "pid": 1001,
+            "ppid": 100,
+            "process_name": "python",
+            "executable_path": "/usr/bin/python",
+            "username": "teju_ajmera",
+            "status": "running"
+        },
+        {
+            "pid": 1002,
+            "ppid": 100,
+            "process_name": "nc",
+            "executable_path": "/tmp/nc",
+            "username": "teju_ajmera",
+            "status": "running"
+        }
+    ]
+
+    monkeypatch.setattr(
+        "app.main.get_running_processes",
+        lambda: mock_processes
+    )
+
+    response = client.post("/processes/scan")
+
+    assert response.status_code == 200
+    assert response.json()["total_events_saved"] == 2
+
+    events_response = client.get("/events")
+
+    assert events_response.status_code == 200
+
+    events = events_response.json()["events"]
+
+    scores = {
+        event["process_name"]: event["risk_score"]
+        for event in events
+    }
+
+    assert scores["python"] == 0
+    assert scores["nc"] == 70
