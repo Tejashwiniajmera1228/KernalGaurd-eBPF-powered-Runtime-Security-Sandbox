@@ -39,3 +39,12 @@ def calculate_risk_score(process):
         risk_score += 10
 
     return min(risk_score, 100)
+def get_risk_level(risk_score):
+    """Classify a process based on its risk score."""
+
+    if risk_score < 30:
+        return "Low"
+    elif risk_score < 60:
+        return "Medium"
+    else:
+        return "High"

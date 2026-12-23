@@ -59,4 +59,26 @@ def test_risk_score_is_capped_at_100():
     }
 
     assert calculate_risk_score(process) == 80
+def test_low_risk_classification():
+    from app.risk_analyzer import get_risk_level
+
+    assert get_risk_level(0) == "Low"
+    assert get_risk_level(20) == "Low"
+    assert get_risk_level(29) == "Low"
+
+
+def test_medium_risk_classification():
+    from app.risk_analyzer import get_risk_level
+
+    assert get_risk_level(30) == "Medium"
+    assert get_risk_level(45) == "Medium"
+    assert get_risk_level(59) == "Medium"
+
+
+def test_high_risk_classification():
+    from app.risk_analyzer import get_risk_level
+
+    assert get_risk_level(60) == "High"
+    assert get_risk_level(80) == "High"
+    assert get_risk_level(100) == "High"
     

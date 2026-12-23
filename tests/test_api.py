@@ -5,6 +5,8 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app import database
 from app.crud import get_all_process_events
+from app.schemas import ProcessEvent
+from app.crud import create_process_event
 
 
 client = TestClient(app)
@@ -224,3 +226,27 @@ def test_scan_calculates_and_stores_risk_scores(
 
     assert scores["python"] == 0
     assert scores["nc"] == 70
+def test_get_events_includes_risk_level(setup_test_database):
+    event = ProcessEvent(
+        pid=1003,
+        ppid=100,
+        process_name="nc",
+        executable_path="/tmp/nc",
+        event_type="process_detected",
+        risk_score=70
+    )
+
+    create_process_event(event)
+
+    response = client.get("/events")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["total_events"] == 1
+
+    saved_event = data["events"][0]
+
+    assert saved_event["risk_score"] == 70
+    assert saved_event["risk_level"] == "High"

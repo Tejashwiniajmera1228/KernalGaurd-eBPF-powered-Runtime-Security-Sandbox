@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from app.schemas import ProcessEvent
 from app.crud import create_process_event, get_all_process_events
 from app.process_monitor import get_running_processes
-from app.risk_analyzer import calculate_risk_score
+from app.risk_analyzer import calculate_risk_score, get_risk_level
 app = FastAPI(
     title="KernelGuard API",
     description="Backend API for the KernelGuard Runtime Security Sandbox",
@@ -53,10 +53,19 @@ def retrieve_events():
     try:
         events = get_all_process_events()
 
+        for event in events:
+            event["risk_level"] = get_risk_level(event["risk_score"])
+
         return {
             "total_events": len(events),
             "events": events
         }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to retrieve process events: {str(error)}"
+        )
 
     except Exception as error:
         raise HTTPException(
@@ -87,6 +96,7 @@ def scan_and_store_processes():
 
         for process in processes:
             risk_score = calculate_risk_score(process)
+            risk_level = get_risk_level(risk_score)
 
             event = ProcessEvent(
                 pid=process["pid"],
